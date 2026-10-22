@@ -1,0 +1,42 @@
+{
+    "name": "bogdan281989/fitment-sdk",
+    "description": "Official PHP SDK for Fitment API (tires, wheels, wipers, batteries, automotive product images)",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "fitment",
+        "fitment-api",
+        "tires",
+        "wheels",
+        "wipers",
+        "batteries",
+        "automotive",
+        "sdk"
+    ],
+    "authors": [
+        {
+            "name": "Fitment API Team",
+            "homepage": "https://fitment-api.com"
+        }
+    ],
+    "require": {
+        "php": ">=7.4",
+        "ext-json": "*"
+    },
+    "suggest": {
+        "ext-curl": "Recommended for high-performance cURL transport",
+        "psr/http-client": "Required if using Psr18HttpClient adapter with Guzzle or Symfony HTTP client"
+    },
+    "autoload": {
+        "psr-4": {
+            "Fitment\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Fitment\\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
