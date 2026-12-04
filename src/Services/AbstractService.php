@@ -42,6 +42,17 @@ abstract class AbstractService
     }
 
     /**
+     * @param string $path
+     * @param array<string, mixed> $body
+     * @param array<string, mixed> $queryParams
+     * @return ApiResponse
+     */
+    protected function post(string $path, array $body = [], array $queryParams = []): ApiResponse
+    {
+        return $this->request('POST', $path, $queryParams, $body);
+    }
+
+    /**
      * Filter out null values from parameter arrays and convert booleans to 1/0 where appropriate.
      *
      * @param array<string, mixed> $params

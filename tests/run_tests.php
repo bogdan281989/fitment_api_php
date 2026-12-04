@@ -34,9 +34,10 @@ ini_set('assert.exception', '1');
 $testClasses = [
     \Fitment\Tests\Unit\ClientTest::class,
     \Fitment\Tests\Unit\TiresServiceTest::class,
-    \Fitment\Tests\Unit\WheelsServiceTest::class,
+    \Fitment\Tests\Unit\MotoTiresServiceTest::class,
     \Fitment\Tests\Unit\WipersServiceTest::class,
     \Fitment\Tests\Unit\BatteriesServiceTest::class,
+    \Fitment\Tests\Unit\LampsServiceTest::class,
     \Fitment\Tests\Unit\ImagesServiceTest::class,
     \Fitment\Tests\Unit\ApiResponseTest::class,
     \Fitment\Tests\Unit\PaginatorTest::class,

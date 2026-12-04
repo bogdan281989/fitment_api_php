@@ -41,7 +41,7 @@ $vehicles = $client->tires()->searchBySize([
 echo "Vehicles matching 205/55 R16: " . ($vehicles['total_items'] ?? count($vehicles['items'])) . PHP_EOL;
 
 // 5. Reverse fitment search by wheel / disk drilling: 5x112, 17 inch
-$wheelsSearch = $client->wheels()->searchByWheelSize([
+$wheelsSearch = $client->tires()->searchByWheelSize([
     'drilling' => '5x112',
     'diameter' => 17,
 ]);

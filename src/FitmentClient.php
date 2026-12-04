@@ -22,9 +22,10 @@ use Fitment\Model\RateLimit;
 use Fitment\Services\BatteriesService;
 use Fitment\Services\DiscoveryService;
 use Fitment\Services\ImagesService;
+use Fitment\Services\LampsService;
+use Fitment\Services\MotoTiresService;
 use Fitment\Services\StatsService;
 use Fitment\Services\TiresService;
-use Fitment\Services\WheelsService;
 use Fitment\Services\WipersService;
 use InvalidArgumentException;
 
@@ -39,9 +40,10 @@ class FitmentClient
     private ?ApiResponse $lastResponse = null;
 
     private ?TiresService $tires = null;
-    private ?WheelsService $wheels = null;
+    private ?MotoTiresService $motoTires = null;
     private ?WipersService $wipers = null;
     private ?BatteriesService $batteries = null;
+    private ?LampsService $lamps = null;
     private ?ImagesService $images = null;
     private ?StatsService $stats = null;
     private ?DiscoveryService $discovery = null;
@@ -100,12 +102,12 @@ class FitmentClient
         return $this->tires;
     }
 
-    public function wheels(): WheelsService
+    public function motoTires(): MotoTiresService
     {
-        if ($this->wheels === null) {
-            $this->wheels = new WheelsService($this);
+        if ($this->motoTires === null) {
+            $this->motoTires = new MotoTiresService($this);
         }
-        return $this->wheels;
+        return $this->motoTires;
     }
 
     public function wipers(): WipersService
@@ -122,6 +124,14 @@ class FitmentClient
             $this->batteries = new BatteriesService($this);
         }
         return $this->batteries;
+    }
+
+    public function lamps(): LampsService
+    {
+        if ($this->lamps === null) {
+            $this->lamps = new LampsService($this);
+        }
+        return $this->lamps;
     }
 
     public function images(): ImagesService
@@ -146,6 +156,14 @@ class FitmentClient
             $this->discovery = new DiscoveryService($this);
         }
         return $this->discovery;
+    }
+
+    /**
+     * Inspect current API key status, allowed modules, and live quota (GET /v1/me).
+     */
+    public function me(): ApiResponse
+    {
+        return $this->discovery()->me();
     }
 
     /**

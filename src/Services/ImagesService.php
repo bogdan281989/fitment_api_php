@@ -86,7 +86,17 @@ class ImagesService extends AbstractService
     }
 
     /**
-     * Alias of search().
+     * Batch product image lookup (up to 50 items per request) via POST /v1/images/batch.
+     *
+     * @param array<int, array{brand: string, model: string, type?: string|null}> $items
+     */
+    public function batch(array $items): ApiResponse
+    {
+        return $this->post($this->prefix . '/batch', ['items' => array_values($items)]);
+    }
+
+    /**
+     * @deprecated Use search() instead.
      *
      * @param string $brand
      * @param string $model

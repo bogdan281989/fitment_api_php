@@ -6,7 +6,8 @@
 Official PHP client library (SDK) for connecting to **[Fitment API](https://fitment-api.com)** in applications running on **PHP 7.4, 8.0, 8.1, 8.2, 8.3, 8.4+**.
 
 The library provides an intuitive, object-oriented interface for fast integration of automotive fitment and catalog data:
-- 🚗 **Tires & Wheels** (`/v1/tires`, `/v1/wheels`): step-by-step vehicle fitment selection, factory and tuning tire/wheel sizes, bolt pattern specifications (PCD, DIA, ET offset, bolts), and reverse vehicle lookup by tire size or wheel drilling.
+- 🚗 **Tires & Wheels** (`/v1/tires`): step-by-step vehicle fitment selection, factory and tuning tire/wheel sizes, bolt pattern specifications (PCD, DIA, ET offset, bolts), and reverse vehicle lookup by tire size or wheel drilling.
+- 🏍️ **Motorcycle Tires** (`/v1/moto-tires`): dedicated motorcycle tire fitment across 90+ brands (front & rear wheel sizes in metric, inch, alpha, and flotation designations with precomputed metric equivalents) and reverse motorcycle lookup by tire size.
 - 🌧️ **Windshield Wipers** (`/v1/wipers`): vehicle wiper lookup, driver and passenger blade lengths (mm), rear wiper blades, and wiper arm mount types (Push Button, Hook, Pinch Tab, Side Pin, etc.).
 - 🔋 **Batteries** (`/v1/batteries`): full fitment specs across 4 isolated transport types: passenger cars (`cars`), motorcycles/scooters (`moto`), commercial trucks (`truck`), and boats/marine (`boat`); capacity range (Ah), terminal polarity, and exact casing dimensions (L × W × H in mm).
 - 🖼️ **Product Images** (`/v1/images`): studio product photographs of tires and wheels matched by brand and model.
@@ -92,9 +93,9 @@ $client = new FitmentClient([
 
 ## 📖 Usage by Service
 
-### 🚗 1. Tires & Wheels (`$client->tires()` & `$client->wheels()`)
+### 🚗 1. Tires & Wheels (`$client->tires()`)
 
-Tires and wheels share a unified fitment dataset. You can access it via `$client->tires()` or the mirrored `$client->wheels()` endpoint.
+Tires and wheels share a unified fitment dataset under `/v1/tires`.
 
 #### Step-by-Step Vehicle Fitment Selection:
 ```php
@@ -142,9 +143,78 @@ echo "Matching vehicles: " . $vehicles['total_items'] . PHP_EOL;
 #### Reverse Fitment: Find Vehicles by Wheel / Rim Parameters
 ```php
 // Find vehicles matching bolt pattern 5x112 and 18-inch diameter
-$vehicles = $client->wheels()->searchByWheelSize([
+$vehicles = $client->tires()->searchByWheelSize([
     'drilling' => '5x112',
     'diameter' => 18,
+]);
+```
+
+---
+
+### 🏍️ 1.5. Motorcycle Tires (`$client->motoTires()`)
+
+Dedicated motorcycle tire fitment section (`/v1/moto-tires`, scope `moto_tires`), independent from passenger car tires:
+
+```php
+// 1. Find motorcycle brand (by name or slug)
+$brands = $client->motoTires()->brands('BMW');
+$brandId = $brands['items'][0]['id'];
+
+// 2. Select motorcycle model
+$models = $client->motoTires()->models($brandId, 'S1000RR');
+$modelId = $models['items'][0]['id'];
+
+// 3. Get production years (or call fitmentByYear directly)
+$years = $client->motoTires()->years($modelId);
+$modId = $years['items'][0]['id'];
+
+// 4. Full front & rear tire fitment card
+$fitment = $client->motoTires()->modification($modId);
+foreach ($fitment->get('tires.front') as $front) {
+    echo "Front tire: {$front['size']} ({$front['size_system']})" . PHP_EOL;
+}
+foreach ($fitment->get('tires.rear') as $rear) {
+    echo "Rear tire: {$rear['size']} ({$rear['size_system']})" . PHP_EOL;
+}
+
+// 5. Reverse lookup: find motorcycles by tire size (metric, inch, alpha, flotation)
+$bikes = $client->motoTires()->searchBySize([
+    'size' => '120/70R17',
+    'axle' => 'front',
+]);
+```
+
+---
+
+### 💡 1.6. Automotive Lamps (`$client->lamps()`)
+
+Cascading automotive lamp fitment (`/v1/lamps`, scope `lamps`) supporting Cars (`kind_id=1`), Trucks/Buses (`kind_id=2`), and Motorcycles (`kind_id=3`):
+
+```php
+// 1. List vehicle kinds and passenger car brands (kind_id = 1)
+$kinds = $client->lamps()->vehicleKinds();
+$brands = $client->lamps()->brands(1, 'AUDI');
+$brandId = $brands['items'][0]['id'];
+
+// 2. List models and modifications (with optional year filter)
+$models = $client->lamps()->models($brandId, 1, 'A4');
+$modelId = $models['items'][0]['id'];
+$mods = $client->lamps()->modifications($modelId, ['year' => 2012]);
+$carId = $mods['items'][0]['id'];
+
+// 3. Get full lamp fitment grouped by position + flat list
+$fitment = $client->lamps()->modification($carId);
+foreach ($fitment->get('positions', []) as $group) {
+    echo "[{$group['pos_name']}]" . PHP_EOL;
+    foreach ($group['uses'] as $use) {
+        echo "  - {$use['use_name']} (" . count($use['lamps']) . " lamps)" . PHP_EOL;
+    }
+}
+
+// 4. Reverse lookup: find vehicles compatible with H7 lamps
+$vehicles = $client->lamps()->searchByLamp([
+    'ece_code' => 'H7',
+    'brand'    => 'AUDI',
 ]);
 ```
 

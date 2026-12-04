@@ -22,6 +22,14 @@ class WipersService extends AbstractService
     }
 
     /**
+     * List all 32 supported wiper arm mount types with photo URLs.
+     */
+    public function mounts(): ApiResponse
+    {
+        return $this->get($this->prefix . '/mounts');
+    }
+
+    /**
      * List wiper car brands.
      *
      * @param string|null $query Search by brand name
@@ -37,6 +45,16 @@ class WipersService extends AbstractService
             'limit' => $limit,
         ]);
         return $this->get($this->prefix . '/brands', $params);
+    }
+
+    /**
+     * Get brand details by numeric ID or exact name.
+     *
+     * @param int|string $brandId
+     */
+    public function brand($brandId): ApiResponse
+    {
+        return $this->get($this->prefix . '/brands/' . urlencode((string)$brandId));
     }
 
     /**
@@ -56,6 +74,16 @@ class WipersService extends AbstractService
             'limit' => $limit,
         ]);
         return $this->get($this->prefix . '/brands/' . urlencode((string)$brandId) . '/models', $params);
+    }
+
+    /**
+     * Get model details by numeric ID or exact name.
+     *
+     * @param int|string $modelId
+     */
+    public function model($modelId): ApiResponse
+    {
+        return $this->get($this->prefix . '/models/' . urlencode((string)$modelId));
     }
 
     /**

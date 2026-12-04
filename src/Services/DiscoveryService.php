@@ -28,6 +28,14 @@ class DiscoveryService extends AbstractService
     }
 
     /**
+     * Inspect current API key status, permitted modules, and live quota (/v1/me).
+     */
+    public function me(): ApiResponse
+    {
+        return $this->get('/v1/me');
+    }
+
+    /**
      * Download the OpenAPI 3.0 JSON specification.
      */
     public function openapi(): ApiResponse
